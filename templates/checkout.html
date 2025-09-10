@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-logo">
+            <div class="mini-shield">
+                <span class="mini-letters">IE</span>
+            </div>
+            <span class="nav-title">Cayetano Market</span>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('cart') }}" class="nav-btn market-btn">
+                <i class="fas fa-arrow-left"></i>
+                Volver al Carrito
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="checkout-header">
+    <div class="container">
+        <h1><i class="fas fa-credit-card"></i> Finalizar Compra</h1>
+        <p>Completa tus datos para proceder con el pago</p>
+    </div>
+</div>
+
+<div class="checkout-container">
+    <div class="container">
+        <div class="checkout-content">
+            <!-- Formulario de datos del cliente -->
+            <div class="checkout-form-section">
+                <form method="POST" action="{{ url_for('process_order') }}" id="checkoutForm">
+                    <div class="form-card">
+                        <h2><i class="fas fa-user"></i> Datos del Cliente</h2>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">
+                                    <i class="fas fa-user"></i>
+                                    Nombre Completo
+                                </label>
+                                <input type="text" id="name" name="name" class="form-control" required 
+                                       placeholder="Tu nombre completo">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone">
+                                    <i class="fas fa-phone"></i>
+                                    Teléfono
+                                </label>
+                                <input type="tel" id="phone" name="phone" class="form-control" required 
+                                       placeholder="999 999 999">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i>
+                                Correo Electrónico
+                            </label>
+                            <input type="email" id="email" name="email" class="form-control" required 
+                                   placeholder="tu@email.com">
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <h2><i class="fas fa-credit-card"></i> Método de Pago</h2>
+                        
+                        <div class="payment-methods">
+                            <div class="payment-option">
+                                <input type="radio" id="yape" name="payment_method" value="yape" required>
+                                <label for="yape" class="payment-label">
+                                    <div class="payment-icon yape">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <h3>Yape</h3>
+                                        <p>Pago rápido y seguro con tu celular</p>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="payment-option">
+                                <input type="radio" id="plin" name="payment_method" value="plin" required>
+                                <label for="plin" class="payment-label">
+                                    <div class="payment-icon plin">
+                                        <i class="fas fa-smartphone"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <h3>Plin</h3>
+                                        <p>Transfiere desde tu app bancaria</p>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="payment-option">
+                                <input type="radio" id="colegio" name="payment_method" value="colegio" required>
+                                <label for="colegio" class="payment-label">
+                                    <div class="payment-icon colegio">
+                                        <i class="fas fa-school"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <h3>Cuenta del Colegio</h3>
+                                        <p>Depósito directo a cuenta institucional</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="payment-details" id="paymentDetails" style="display: none;">
+                            <div class="payment-instructions">
+                                <div id="yapeDetails" class="payment-detail" style="display: none;">
+                                    <div class="qr-section">
+                                        <h4><i class="fas fa-qrcode"></i> Pagar con Yape</h4>
+                                        <div class="qr-placeholder">
+                                            <i class="fas fa-qrcode"></i>
+                                            <p>Código QR de Yape</p>
+                                            <small>Escanea este código desde tu app Yape</small>
+                                        </div>
+                                        <p><strong>Número Yape:</strong> 999-888-777</p>
+                                    </div>
+                                </div>
+                                
+                                <div id="plinDetails" class="payment-detail" style="display: none;">
+                                    <div class="account-section">
+                                        <h4><i class="fas fa-university"></i> Datos para Plin</h4>
+                                        <div class="account-info">
+                                            <p><strong>Número de celular:</strong> 999-888-777</p>
+                                            <p><strong>Nombre:</strong> IE José Cayetano Heredia</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="colegioDetails" class="payment-detail" style="display: none;">
+                                    <div class="account-section">
+                                        <h4><i class="fas fa-university"></i> Cuenta del Colegio</h4>
+                                        <div class="account-info">
+                                            <p><strong>Banco:</strong> Banco de la Nación</p>
+                                            <p><strong>Número de cuenta:</strong> 00-000-000000</p>
+                                            <p><strong>CCI:</strong> 018-000-000000000000</p>
+                                            <p><strong>Titular:</strong> IE José Cayetano Heredia</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="place-order-btn" id="placeOrderBtn">
+                        <i class="fas fa-check-circle"></i>
+                        Confirmar Pedido
+                    </button>
+                </form>
+            </div>
+
+            <!-- Resumen del pedido -->
+            <div class="order-summary">
+                <div class="summary-card">
+                    <h2><i class="fas fa-receipt"></i> Resumen del Pedido</h2>
+                    
+                    <div class="order-items">
+                        {% for item in cart_items %}
+                        <div class="summary-item">
+                            <div class="item-image">
+                                {% if item.product[5] %}
+                                    <img src="{{ url_for('static', filename='uploads/' + item.product[5]) }}" alt="{{ item.product[1] }}">
+                                {% else %}
+                                    <div class="no-image">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="item-details">
+                                <h4>{{ item.product[1] }}</h4>
+                                <p>{{ item.product[4] }}</p>
+                                <span class="item-quantity">Cantidad: {{ item.quantity }}</span>
+                            </div>
+                            <div class="item-price">
+                                S/ {{ "%.2f"|format(item.total) }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="order-totals">
+                        <div class="total-line">
+                            <span>Subtotal:</span>
+                            <span>S/ {{ "%.2f"|format(total) }}</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Envío:</span>
+                            <span>Gratis</span>
+                        </div>
+                        <hr>
+                        <div class="final-total">
+                            <span>Total a Pagar:</span>
+                            <span class="total-amount">S/ {{ "%.2f"|format(total) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="security-badges">
+                        <div class="badge">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Compra Segura</span>
+                        </div>
+                        <div class="badge">
+                            <i class="fas fa-truck"></i>
+                            <span>Envío Gratis</span>
+                        </div>
+                        <div class="badge">
+                            <i class="fas fa-headset"></i>
+                            <span>Soporte 24/7</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.checkout-header {
+    background: var(--gradient-night);
+    color: var(--white);
+    padding: 4rem 0 2rem;
+    margin-top: 80px;
+    text-align: center;
+}
+
+.checkout-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.checkout-container {
+    background: var(--light-gray);
+    padding: 3rem 0;
+    min-height: 80vh;
+}
+
+.checkout-content {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 3rem;
+    align-items: start;
+}
+
+.form-card {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.form-card h2 {
+    color: var(--night-blue);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(59, 130, 246, 0.1);
+}
+
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.payment-option {
+    position: relative;
+}
+
+.payment-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.payment-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--light-gray);
+}
+
+.payment-label:hover {
+    border-color: var(--primary-blue);
+    background: var(--white);
+}
+
+.payment-option input[type="radio"]:checked + .payment-label {
+    border-color: var(--primary-blue);
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.payment-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--white);
+}
+
+.payment-icon.yape {
+    background: linear-gradient(135deg, #6f1ab5, #9333ea);
+}
+
+.payment-icon.plin {
+    background: linear-gradient(135deg, #059669, #10b981);
+}
+
+.payment-icon.colegio {
+    background: var(--gradient-blue);
+}
+
+.payment-info h3 {
+    color: var(--night-blue);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.payment-info p {
+    color: var(--steel-blue);
+    font-size: 0.9rem;
+}
+
+.payment-details {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.qr-section, .account-section {
+    text-align: center;
+}
+
+.qr-placeholder {
+    width: 200px;
+    height: 200px;
+    background: var(--light-gray);
+    border: 2px dashed var(--steel-blue);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto;
+    gap: 0.5rem;
+}
+
+.qr-placeholder i {
+    font-size: 3rem;
+    color: var(--steel-blue);
+    opacity: 0.5;
+}
+
+.account-info {
+    background: var(--light-gray);
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-top: 1rem;
+}
+
+.account-info p {
+    margin-bottom: 0.5rem;
+    color: var(--night-blue);
+}
+
+.place-order-btn {
+    width: 100%;
+    padding: 1.5rem;
+    background: var(--gradient-blue);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.place-order-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.6);
+}
+
+.place-order-btn:disabled {
+    background: var(--steel-blue);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.order-summary {
+    position: sticky;
+    top: 100px;
+}
+
+.summary-card {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 2px solid rgba(59, 130, 246, 0.1);
+}
+
+.summary-card h2 {
+    color: var(--night-blue);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.summary-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.item-image {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-steel);
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-details h4 {
+    color: var(--night-blue);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.item-details p {
+    color: var(--steel-blue);
+    font-size: 0.8rem;
+    margin-bottom: 0.25rem;
+}
+
+.item-quantity {
+    color: var(--steel-blue);
+    font-size: 0.8rem;
+}
+
+.item-price {
+    color: var(--primary-blue);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.order-totals {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.total-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    color: var(--steel-blue);
+}
+
+.final-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--night-blue);
+    margin-top: 1rem;
+}
+
+.total-amount {
+    color: var(--primary-blue) !important;
+}
+
+.security-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 20px;
+    color: var(--primary-blue);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .checkout-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .order-summary {
+        position: static;
+        order: -1;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Mostrar detalles del método de pago
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+    const paymentDetails = document.getElementById('paymentDetails');
+    
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            // Ocultar todos los detalles
+            document.querySelectorAll('.payment-detail').forEach(detail => {
+                detail.style.display = 'none';
+            });
+            
+            // Mostrar el detalle correspondiente
+            const selectedDetail = document.getElementById(this.value + 'Details');
+            if (selectedDetail) {
+                paymentDetails.style.display = 'block';
+                selectedDetail.style.display = 'block';
+            }
+        });
+    });
+});
+
+// Validación del formulario
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
+    
+    if (!name || !email || !phone || !paymentMethod) {
+        e.preventDefault();
+        alert('Por favor completa todos los campos obligatorios');
+        return;
+    }
+    
+    if (phone.length < 9) {
+        e.preventDefault();
+        alert('Por favor ingresa un número de teléfono válido');
+        return;
+    }
+    
+    // Confirmar pedido
+    const confirmed = confirm('¿Estás seguro de confirmar este pedido?');
+    if (!confirmed) {
+        e.preventDefault();
+    }
+});
+
+// Animaciones de entrada
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.form-card, .summary-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 200);
+    });
+});
+</script>
+{% endblock %}

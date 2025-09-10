@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="mini-shield">
+                <span class="mini-letters">IE</span>
+            </div>
+            <h1>Acceso Talleres</h1>
+            <p>Ingresa con tu cuenta de taller para gestionar productos</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="username">
+                    <i class="fas fa-user"></i>
+                    Usuario del Taller
+                </label>
+                <input type="text" id="username" name="username" class="form-control" required 
+                       placeholder="Ingresa tu nombre de usuario">
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i>
+                    Contraseña
+                </label>
+                <input type="password" id="password" name="password" class="form-control" required 
+                       placeholder="Ingresa tu contraseña">
+            </div>
+
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-sign-in-alt"></i>
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>¿Tu taller no tiene cuenta?</p>
+            <a href="{{ url_for('register') }}">
+                <i class="fas fa-user-plus"></i>
+                Registrar Taller
+            </a>
+            <br><br>
+            <a href="{{ url_for('market') }}" class="nav-btn secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 2px solid var(--steel-blue); border-radius: 8px; color: var(--steel-blue); margin-top: 1rem;">
+                <i class="fas fa-arrow-left"></i>
+                Volver al Market
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Animación de entrada
+document.addEventListener('DOMContentLoaded', function() {
+    const card = document.querySelector('.auth-card');
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(50px) scale(0.95)';
+    
+    setTimeout(() => {
+        card.style.transition = 'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0) scale(1)';
+    }, 100);
+});
+</script>
+{% endblock %}

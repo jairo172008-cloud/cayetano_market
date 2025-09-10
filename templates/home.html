@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="loading-screen" class="loading-screen">
+    <div class="logo-container">
+        <div id="logo" class="logo-animation">
+            <div class="shield">
+                <div class="shield-top">
+                    <span class="shield-letter left">I</span>
+                    <span class="shield-letter right">E</span>
+                </div>
+                <div class="shield-bottom">
+                    <div class="shield-banner">JOSÉ CAYETANO HEREDIA</div>
+                    <div class="shield-emblem">
+                        <div class="torch"></div>
+                        <div class="gear"></div>
+                        <div class="books"></div>
+                    </div>
+                    <div class="shield-location">CATACAOS</div>
+                </div>
+            </div>
+        </div>
+        <h1 id="school-name" class="school-name">IE José Cayetano Heredia</h1>
+        <p id="slogan" class="slogan">"Forjando el futuro con excelencia técnica y valores sólidos"</p>
+    </div>
+</div>
+
+<div id="main-content" class="main-content hidden">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <div class="mini-shield">
+                    <span class="mini-letters">IE</span>
+                </div>
+                <span class="nav-title">Cayetano Market</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('market') }}" class="nav-btn market-btn">
+                    <i class="fas fa-store"></i>
+                    Explorar Productos
+                </a>
+                <a href="{{ url_for('login') }}" class="nav-btn login-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Talleres
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="hero-section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Descubre los increíbles productos</h1>
+                <h2 class="hero-subtitle">creados por nuestros talentosos estudiantes</h2>
+                <p class="hero-description">
+                    Apoya el talento local y llévate productos únicos elaborados con dedicación 
+                    por los estudiantes de nuestras especialidades técnicas.
+                </p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('market') }}" class="cta-button primary">
+                        <i class="fas fa-shopping-bag"></i>
+                        Explorar Productos
+                    </a>
+                    <a href="#specialties" class="cta-button secondary">
+                        <i class="fas fa-tools"></i>
+                        Nuestras Especialidades
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-icons">
+                    <div class="floating-icon" style="--delay: 0s;">
+                        <i class="fas fa-hammer"></i>
+                    </div>
+                    <div class="floating-icon" style="--delay: 1s;">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="floating-icon" style="--delay: 2s;">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="floating-icon" style="--delay: 0.5s;">
+                        <i class="fas fa-car"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section id="specialties" class="specialties-section">
+        <div class="container">
+            <h2 class="section-title">Nuestras Especialidades Técnicas</h2>
+            <div class="specialties-grid">
+                <div class="specialty-card">
+                    <div class="specialty-icon">
+                        <i class="fas fa-hammer"></i>
+                    </div>
+                    <h3>Construcción de Metales</h3>
+                    <p>Soldadura, estructuras metálicas y fabricación de elementos decorativos y funcionales.</p>
+                </div>
+                <div class="specialty-card">
+                    <div class="specialty-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3>Cocina</h3>
+                    <p>Gastronomía tradicional y moderna, repostería y productos alimentarios artesanales.</p>
+                </div>
+                <div class="specialty-card">
+                    <div class="specialty-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <h3>Mecánica Automotriz</h3>
+                    <p>Mantenimiento vehicular, repuestos y accesorios para automóviles.</p>
+                </div>
+                <div class="specialty-card">
+                    <div class="specialty-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3>Informática</h3>
+                    <p>Desarrollo de software, páginas web, aplicaciones y servicios digitales.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <div class="mini-shield">
+                        <span class="mini-letters">IE</span>
+                    </div>
+                    <span>IE José Cayetano Heredia</span>
+                </div>
+                <div class="footer-info">
+                    <p><i class="fas fa-map-marker-alt"></i> Catacaos, Piura - Perú</p>
+                    <p><i class="fas fa-phone"></i> (073) 000-000</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loadingScreen = document.getElementById('loading-screen');
+    const mainContent = document.getElementById('main-content');
+    const logo = document.getElementById('logo');
+    const schoolName = document.getElementById('school-name');
+    const slogan = document.getElementById('slogan');
+
+    // Timeline de animación
+    const tl = gsap.timeline();
+
+    // Animación inicial del logo (centro de pantalla)
+    tl.fromTo(logo, 
+        { scale: 0, rotation: -180 },
+        { scale: 1, rotation: 0, duration: 1.5, ease: "back.out(1.7)" }
+    )
+    // Aparecer nombre de la institución
+    .fromTo(schoolName,
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, duration: 1, ease: "power2.out" }, "-=0.5"
+    )
+    // Aparecer eslogan
+    .fromTo(slogan,
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, "-=0.3"
+    )
+    // Pausa para leer el eslogan
+    .to({}, { duration: 2 })
+    // Desplazar logo a la izquierda y reducir tamaño
+    .to(logo, {
+        x: -200,
+        scale: 0.6,
+        duration: 1,
+        ease: "power2.inOut"
+    })
+    // Desplazar nombre a la derecha
+    .to(schoolName, {
+        x: 100,
+        scale: 0.8,
+        duration: 1,
+        ease: "power2.inOut"
+    }, "-=1")
+    // Desvanecer eslogan
+    .to(slogan, {
+        opacity: 0,
+        y: -20,
+        duration: 0.5,
+        ease: "power2.in"
+    }, "-=0.8")
+    // Desvanecer pantalla de carga y mostrar contenido principal
+    .to(loadingScreen, {
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.inOut",
+        onComplete: function() {
+            loadingScreen.style.display = 'none';
+            mainContent.classList.remove('hidden');
+            
+            // Animación de entrada del contenido principal
+            gsap.fromTo('.navbar',
+                { y: -100, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" }
+            );
+            
+            gsap.fromTo('.hero-content',
+                { y: 100, opacity: 0 },
+                { y: 0, opacity: 1, duration: 1, ease: "power2.out", delay: 0.2 }
+            );
+        }
+    });
+
+    // Animación de iconos flotantes
+    gsap.to('.floating-icon', {
+        y: -20,
+        duration: 2,
+        ease: "power2.inOut",
+        yoyo: true,
+        repeat: -1,
+        stagger: 0.3
+    });
+});
+</script>
+{% endblock %}

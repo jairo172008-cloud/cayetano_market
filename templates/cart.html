@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-logo">
+            <div class="mini-shield">
+                <span class="mini-letters">IE</span>
+            </div>
+            <span class="nav-title">Cayetano Market</span>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('market') }}" class="nav-btn market-btn">
+                <i class="fas fa-store"></i>
+                Seguir Comprando
+            </a>
+            <a href="{{ url_for('login') }}" class="nav-btn login-btn">
+                <i class="fas fa-sign-in-alt"></i>
+                Talleres
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="cart-header">
+    <div class="container">
+        <h1><i class="fas fa-shopping-cart"></i> Mi Carrito de Compras</h1>
+        <p>Revisa tus productos seleccionados antes de proceder al pago</p>
+    </div>
+</div>
+
+<div class="cart-container">
+    <div class="container">
+        {% if cart_items %}
+        <div class="cart-content">
+            <div class="cart-items-section">
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        {% if item.product[5] %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.product[5]) }}" alt="{{ item.product[1] }}">
+                        {% else %}
+                            <div class="no-image">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="cart-item-info">
+                        <h3>{{ item.product[1] }}</h3>
+                        <p><i class="fas fa-graduation-cap"></i> {{ item.product[4] }}</p>
+                        <p class="item-description">{{ item.product[2][:100] }}{% if item.product[2]|length > 100 %}...{% endif %}</p>
+                        <div class="quantity-controls">
+                            <span class="quantity-label">Cantidad: <strong>{{ item.quantity }}</strong></span>
+                        </div>
+                    </div>
+                    <div class="cart-item-price">
+                        <div class="price-breakdown">
+                            <div class="unit-price">S/ {{ "%.2f"|format(item.product[3]) }} c/u</div>
+                            <div class="total-price">S/ {{ "%.2f"|format(item.total) }}</div>
+                        </div>
+                    </div>
+                    <div class="cart-item-actions">
+                        <a href="{{ url_for('remove_from_cart', product_id=item.product[0]) }}" class="remove-btn" 
+                           onclick="return confirm('¿Estás seguro de eliminar este producto?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary">
+                <div class="cart-total">
+                    <h2><i class="fas fa-calculator"></i> Resumen de Compra</h2>
+                    <div class="summary-line">
+                        <span>Subtotal:</span>
+                        <span>S/ {{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Envío:</span>
+                        <span>Gratis</span>
+                    </div>
+                    <hr>
+                    <div class="summary-total">
+                        <span>Total:</span>
+                        <span class="total-amount">S/ {{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <div class="cart-actions">
+                        <a href="{{ url_for('checkout') }}" class="checkout-btn">
+                            <i class="fas fa-credit-card"></i>
+                            Proceder al Pago
+                        </a>
+                        <a href="{{ url_for('market') }}" class="continue-shopping">
+                            <i class="fas fa-arrow-left"></i>
+                            Seguir Comprando
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <div class="empty-cart-content">
+                <i class="fas fa-shopping-cart"></i>
+                <h2>Tu carrito está vacío</h2>
+                <p>¡Explora nuestros increíbles productos y encuentra algo que te guste!</p>
+                <a href="{{ url_for('market') }}" class="cta-button primary">
+                    <i class="fas fa-store"></i>
+                    Explorar Productos
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <div class="mini-shield">
+                    <span class="mini-letters">IE</span>
+                </div>
+                <span>IE José Cayetano Heredia - Catacaos</span>
+            </div>
+            <div class="footer-info">
+                <p><i class="fas fa-map-marker-alt"></i> Catacaos, Piura - Perú</p>
+                <p><i class="fas fa-phone"></i> (073) 000-000</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<style>
+.cart-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.cart-items-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 120px 1fr auto auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cart-item:last-child {
+    border-bottom: none;
+}
+
+.cart-item-image {
+    width: 120px;
+    height: 90px;
+    background: var(--gradient-steel);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.cart-item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cart-item-info h3 {
+    color: var(--night-blue);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+}
+
+.cart-item-info p {
+    color: var(--steel-blue);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.item-description {
+    font-size: 0.875rem !important;
+    line-height: 1.4;
+}
+
+.quantity-controls {
+    margin-top: 0.5rem;
+}
+
+.quantity-label {
+    color: var(--night-blue);
+    font-size: 0.9rem;
+}
+
+.price-breakdown {
+    text-align: right;
+}
+
+.unit-price {
+    color: var(--steel-blue);
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.total-price {
+    color: var(--primary-blue);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.remove-btn {
+    width: 40px;
+    height: 40px;
+    background: var(--danger);
+    color: var(--white);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.remove-btn:hover {
+    background: #dc2626;
+    transform: scale(1.1);
+    color: var(--white);
+}
+
+.cart-summary {
+    position: sticky;
+    top: 100px;
+}
+
+.cart-total {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 2px solid rgba(59, 130, 246, 0.1);
+}
+
+.cart-total h2 {
+    color: var(--night-blue);
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    color: var(--steel-blue);
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--night-blue);
+    margin-top: 1rem;
+}
+
+.total-amount {
+    color: var(--primary-blue) !important;
+    font-size: 1.75rem !important;
+}
+
+.cart-actions {
+    margin-top: 2rem;
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 1.25rem;
+    background: var(--gradient-blue);
+    color: var(--white);
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.checkout-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.6);
+    color: var(--white);
+}
+
+.continue-shopping {
+    width: 100%;
+    padding: 1rem;
+    background: transparent;
+    color: var(--steel-blue);
+    text-decoration: none;
+    border: 2px solid var(--steel-blue);
+    border-radius: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.continue-shopping:hover {
+    background: var(--steel-blue);
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+.empty-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+}
+
+.empty-cart-content {
+    text-align: center;
+    background: var(--white);
+    padding: 4rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    max-width: 500px;
+}
+
+.empty-cart-content i {
+    font-size: 4rem;
+    color: var(--steel-blue);
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.empty-cart-content h2 {
+    color: var(--night-blue);
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.empty-cart-content p {
+    color: var(--steel-blue);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .cart-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .cart-item {
+        grid-template-columns: 80px 1fr;
+        gap: 1rem;
+    }
+    
+    .cart-item-price,
+    .cart-item-actions {
+        grid-column: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+    }
+    
+    .cart-summary {
+        position: static;
+        order: -1;
+    }
+}
+</style>
+
+<script>
+// Animaciones de entrada
+document.addEventListener('DOMContentLoaded', function() {
+    const cartItems = document.querySelectorAll('.cart-item');
+    cartItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateX(-30px)';
+        setTimeout(() => {
+            item.style.transition = 'all 0.6s ease';
+            item.style.opacity = '1';
+            item.style.transform = 'translateX(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

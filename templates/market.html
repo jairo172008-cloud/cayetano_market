@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-logo">
+            <div class="mini-shield">
+                <span class="mini-letters">IE</span>
+            </div>
+            <span class="nav-title">Cayetano Market</span>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('cart') }}" class="nav-btn market-btn">
+                <i class="fas fa-shopping-cart"></i>
+                Carrito
+                {% if session.cart %}
+                <span class="cart-count">{{ session.cart|length }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('login') }}" class="nav-btn login-btn">
+                <i class="fas fa-sign-in-alt"></i>
+                Talleres
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="market-header">
+    <div class="container">
+        <h1><i class="fas fa-store"></i> Cayetano Market</h1>
+        <p>Descubre los increíbles productos creados por nuestros talentosos estudiantes</p>
+    </div>
+</div>
+
+<div class="market-filters">
+    <div class="filters-container">
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="Buscar productos..." id="searchInput">
+            <button class="search-btn" onclick="searchProducts()">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </div>
+        
+        <div class="filter-categories">
+            <a href="{{ url_for('market') }}" class="filter-btn {% if current_category == 'all' %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                Todos
+            </a>
+            <a href="{{ url_for('market', category='Construcción de Metales') }}" class="filter-btn {% if current_category == 'Construcción de Metales' %}active{% endif %}">
+                <i class="fas fa-hammer"></i>
+                Construcción de Metales
+            </a>
+            <a href="{{ url_for('market', category='Cocina') }}" class="filter-btn {% if current_category == 'Cocina' %}active{% endif %}">
+                <i class="fas fa-utensils"></i>
+                Cocina
+            </a>
+            <a href="{{ url_for('market', category='Mecánica Automotriz') }}" class="filter-btn {% if current_category == 'Mecánica Automotriz' %}active{% endif %}">
+                <i class="fas fa-car"></i>
+                Mecánica Automotriz
+            </a>
+            <a href="{{ url_for('market', category='Informática') }}" class="filter-btn {% if current_category == 'Informática' %}active{% endif %}">
+                <i class="fas fa-laptop-code"></i>
+                Informática
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="products-section">
+    <div class="container">
+        {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-image">
+                    {% if product[5] %}
+                        <img src="{{ url_for('static', filename='uploads/' + product[5]) }}" alt="{{ product[1] }}">
+                    {% else %}
+                        <div class="no-image">
+                            <i class="fas fa-image"></i>
+                            <span>Sin imagen</span>
+                        </div>
+                    {% endif %}
+                    <div class="product-badge">{{ product[4] }}</div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">{{ product[1] }}</h3>
+                    <div class="product-taller">
+                        <i class="fas fa-graduation-cap"></i>
+                        Taller de {{ product[8] }}
+                    </div>
+                    <p class="product-description">{{ product[2] }}</p>
+                    <div class="product-footer">
+                        <span class="product-price">S/ {{ "%.2f"|format(product[3]) }}</span>
+                        <form method="POST" action="{{ url_for('add_to_cart') }}" style="display: inline;">
+                            <input type="hidden" name="product_id" value="{{ product[0] }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="add-to-cart-btn">
+                                <i class="fas fa-cart-plus"></i>
+                                Agregar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-products">
+            <i class="fas fa-box-open"></i>
+            <h3>No hay productos disponibles</h3>
+            <p>Los talleres aún no han subido productos en esta categoría.</p>
+            <a href="{{ url_for('market') }}" class="cta-button primary" style="margin-top: 1rem; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i>
+                Ver todos los productos
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <div class="mini-shield">
+                    <span class="mini-letters">IE</span>
+                </div>
+                <span>IE José Cayetano Heredia - Catacaos</span>
+            </div>
+            <div class="footer-info">
+                <p><i class="fas fa-map-marker-alt"></i> Catacaos, Piura - Perú</p>
+                <p><i class="fas fa-phone"></i> (073) 000-000</p>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function searchProducts() {
+    const searchInput = document.getElementById('searchInput');
+    const query = searchInput.value.trim();
+    if (query) {
+        window.location.href = `{{ url_for('market') }}?search=${encodeURIComponent(query)}`;
+    }
+}
+
+// Permitir búsqueda con Enter
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchProducts();
+    }
+});
+
+// Animaciones de entrada para las tarjetas de productos
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.product-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

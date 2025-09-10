@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="container">
+        <div class="admin-nav">
+            <div>
+                <h1 class="admin-title">
+                    <i class="fas fa-tools"></i>
+                    Panel de {{ session.taller }}
+                </h1>
+                <p>Bienvenido, {{ session.username }}</p>
+            </div>
+            <div>
+                <a href="{{ url_for('market') }}" class="nav-btn market-btn" style="margin-right: 1rem;">
+                    <i class="fas fa-store"></i>
+                    Ver Market
+                </a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+        
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ products|length }}</div>
+                <div class="stat-label">Productos Publicados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ orders|length }}</div>
+                <div class="stat-label">Pedidos Recibidos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ products|sum(attribute=7) or 0 }}</div>
+                <div class="stat-label">Stock Total</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-content">
+    <div class="container">
+        <!-- Sección Agregar Producto -->
+        <div class="admin-section">
+            <h2 class="section-title">
+                <i class="fas fa-plus-circle"></i>
+                Agregar Nuevo Producto
+            </h2>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <div class="product-form-card">
+                <form method="POST" action="{{ url_for('add_product') }}" enctype="multipart/form-data" class="product-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">
+                                <i class="fas fa-tag"></i>
+                                Nombre del Producto
+                            </label>
+                            <input type="text" id="name" name="name" class="form-control" required 
+                                   placeholder="Ej: Soldadura para portón">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="price">
+                                <i class="fas fa-dollar-sign"></i>
+                                Precio (S/)
+                            </label>
+                            <input type="number" id="price" name="price" class="form-control" step="0.01" min="0.01" required 
+                                   placeholder="0.00">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">
+                                <i class="fas fa-list"></i>
+                                Categoría
+                            </label>
+                            <select id="category" name="category" class="form-select" required>
+                                <option value="{{ session.taller }}">{{ session.taller }}</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="stock">
+                                <i class="fas fa-boxes"></i>
+                                Stock Disponible
+                            </label>
+                            <input type="number" id="stock" name="stock" class="form-control" min="1" value="1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">
+                            <i class="fas fa-align-left"></i>
+                            Descripción
+                        </label>
+                        <textarea id="description" name="description" class="form-control" rows="4" required 
+                                  placeholder="Describe tu producto: materiales, dimensiones, características especiales..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="image">
+                            <i class="fas fa-image"></i>
+                            Imagen del Producto
+                        </label>
+                        <input type="file" id="image" name="image" class="form-control" accept="image/*">
+                        <small style="color: var(--steel-blue); font-size: 0.875rem; margin-top: 0.25rem; display: block;">
+                            Formatos soportados: JPG, PNG, WEBP (máximo 5MB)
+                        </small>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Publicar Producto
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sección Mis Productos -->
+        <div class="admin-section">
+            <h2 class="section-title">
+                <i class="fas fa-box"></i>
+                Mis Productos ({{ products|length }})
+            </h2>
+            
+            {% if products %}
+            <div class="products-admin-grid">
+                {% for product in products %}
+                <div class="product-admin-card">
+                    <div class="product-admin-image">
+                        {% if product[5] %}
+                            <img src="{{ url_for('static', filename='uploads/' + product[5]) }}" alt="{{ product[1] }}">
+                        {% else %}
+                            <div class="no-image">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+                        <div class="product-status">
+                            <span class="status-badge active">Activo</span>
+                        </div>
+                    </div>
+                    <div class="product-admin-info">
+                        <h3>{{ product[1] }}</h3>
+                        <p class="product-price">S/ {{ "%.2f"|format(product[3]) }}</p>
+                        <p class="product-stock">
+                            <i class="fas fa-boxes"></i>
+                            Stock: {{ product[7] }} unidades
+                        </p>
+                        <p class="product-date">
+                            <i class="fas fa-calendar"></i>
+                            {{ product[8] }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-products-admin">
+                <i class="fas fa-box-open"></i>
+                <h3>Aún no tienes productos</h3>
+                <p>¡Agrega tu primer producto usando el formulario de arriba!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sección Pedidos -->
+        <div class="admin-section">
+            <h2 class="section-title">
+                <i class="fas fa-shopping-cart"></i>
+                Pedidos Recibidos ({{ orders|length }})
+            </h2>
+            
+            {% if orders %}
+            <div class="orders-grid">
+                {% for order in orders %}
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-id">
+                            <i class="fas fa-receipt"></i>
+                            {{ order[1] }}
+                        </div>
+                        <div class="order-status">
+                            <span class="status-badge pending">{{ order[6] }}</span>
+                        </div>
+                    </div>
+                    <div class="order-info">
+                        <p><strong>Cliente:</strong> {{ order[2] }}</p>
+                        <p><strong>Email:</strong> {{ order[3] }}</p>
+                        <p><strong>Teléfono:</strong> {{ order[4] }}</p>
+                        <p><strong>Total:</strong> S/ {{ "%.2f"|format(order[5]) }}</p>
+                        <p><strong>Pago:</strong> {{ order[6] }}</p>
+                        <p><strong>Fecha:</strong> {{ order[8] }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-orders">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>No hay pedidos aún</h3>
+                <p>Los pedidos de tus productos aparecerán aquí.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-content {
+    background: var(--light-gray);
+    padding: 3rem 0;
+    min-height: 100vh;
+}
+
+.admin-section {
+    background: var(--white);
+    margin-bottom: 3rem;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.product-form-card {
+    background: var(--light-gray);
+    padding: 2rem;
+    border-radius: 15px;
+    border: 2px dashed rgba(59, 130, 246, 0.3);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.products-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.product-admin-card {
+    background: var(--light-gray);
+    border-radius: 15px;
+    padding: 1rem;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.product-admin-image {
+    width: 100%;
+    height: 150px;
+    background: var(--gradient-steel);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.product-admin-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-status {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background: var(--success);
+    color: var(--white);
+}
+
+.status-badge.pending {
+    background: var(--warning);
+    color: var(--white);
+}
+
+.product-admin-info h3 {
+    color: var(--night-blue);
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.product-admin-info p {
+    color: var(--steel-blue);
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.product-price {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    color: var(--primary-blue) !important;
+}
+
+.no-products-admin,
+.no-orders {
+    text-align: center;
+    padding: 3rem;
+    color: var(--steel-blue);
+}
+
+.no-products-admin i,
+.no-orders i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.orders-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.order-card {
+    background: var(--light-gray);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border-left: 4px solid var(--primary-blue);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.order-id {
+    font-weight: 700;
+    color: var(--night-blue);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.order-info p {
+    margin-bottom: 0.5rem;
+    color: var(--steel-blue);
+}
+
+@media (max-width: 768px) {
+    .admin-nav {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Animaciones de entrada
+document.addEventListener('DOMContentLoaded', function() {
+    const sections = document.querySelectorAll('.admin-section');
+    sections.forEach((section, index) => {
+        section.style.opacity = '0';
+        section.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            section.style.transition = 'all 0.6s ease';
+            section.style.opacity = '1';
+            section.style.transform = 'translateY(0)';
+        }, index * 200);
+    });
+});
+
+// Vista previa de imagen
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // Crear vista previa si no existe
+            let preview = document.getElementById('imagePreview');
+            if (!preview) {
+                preview = document.createElement('div');
+                preview.id = 'imagePreview';
+                preview.style.marginTop = '1rem';
+                e.target.parentNode.appendChild(preview);
+            }
+            preview.innerHTML = `<img src="${e.target.result}" style="width: 150px; height: 100px; object-fit: cover; border-radius: 10px; border: 2px solid var(--primary-blue);">`;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}
